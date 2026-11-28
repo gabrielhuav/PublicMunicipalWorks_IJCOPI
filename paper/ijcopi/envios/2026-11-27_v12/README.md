@@ -11,3 +11,22 @@
 
 Este registro distingue la versión enviada de los borradores históricos. Véase el
 [historial del manuscrito](../../README.md).
+
+## Archivos archivados
+
+| Copia | Word | PDF |
+| --- | --- | --- |
+| Con autores, para el repositorio | [Word](Paper37_IJCOPI_v12_revision_editorial_APA7.docx) | [PDF](Paper37_IJCOPI_v12_revision_editorial_APA7.pdf) |
+| Anónima, enviada a IJCOPI | [Word](Paper37_IJCOPI_v12_anonimo_final.docx) | [PDF](Paper37_IJCOPI_v12_anonimo_final.pdf) |
+
+La copia con autores es el equivalente editorial de la v12, no la que recibió la revista.
+El par anónimo se archiva sin modificaciones.
+
+### SHA-256
+
+```text
+7c6e41390178e5738a78fb9583f5d553bc719746b14f6dcd8958e80e16475f81  Paper37_IJCOPI_v12_anonimo_final.docx
+5d1c438dd4b54acc3a434a4d53b9697e025b677ff6345fa0cb49845db6ae614f  Paper37_IJCOPI_v12_anonimo_final.pdf
+2a99d6eaadfca21818d7b543039338cc11325ee6993f881273ce1f4269edae1a  Paper37_IJCOPI_v12_revision_editorial_APA7.docx
+ee199ee56022de7574999d2dd95d8984ef7749283325bdd2832891b4f144c601  Paper37_IJCOPI_v12_revision_editorial_APA7.pdf
+```
