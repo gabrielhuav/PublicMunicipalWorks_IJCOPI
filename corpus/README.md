@@ -1,8 +1,18 @@
 # Corpus del artículo de obras públicas
 
-El material se incorpora al repositorio por lotes. Los enlaces internos a
-originales, evidencias o índices pueden quedar pendientes hasta publicar su lote.
-Los resultados históricos descritos abajo corresponden al corpus local completo.
+## Estado del repositorio
+
+El corpus público conserva código, datos sintéticos, los originales de CONEVAL e INEGI, cartografía y evidencias. Para los seis ZIP de SHCP, conserva enlaces oficiales y manifiestos con tamaños y SHA-256. Ve [fuentes oficiales](oficiales/README.md) para descargar y comprobar los originales que no estén en tu clon.
+
+Para verificar lo incluido en `main`, ejecuta desde la raíz del repositorio:
+
+```sh
+python corpus/herramientas/verificar_corpus.py --corpus corpus --publico
+```
+
+El [resultado de esa comprobación](verificacion.json) distingue los originales verificados localmente de los externos. Sin `--publico` se exige el corpus completo. Los resultados históricos abajo corresponden a la copia local completa.
+
+## Historial
 
 Respaldo local preparado el **13 de noviembre de 2026**, a partir de las fuentes
 realmente declaradas en `lakehouse/fuentes.json`, sin ejecutar el ETL ni modificar

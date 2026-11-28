@@ -25,6 +25,8 @@ from corpus_lib import (
     sha256_bytes, validar_partes,
 )
 
+FUENTES_SHCP_EXTERNAS = frozenset(f"shcp_ef{año}" for año in range(2020, 2026))
+
 ESTADOS_PENDIENTES = {
     "pendiente", "no_disponible", "bloqueado", "sin_captura", "en_proceso",
     "no_solicitado", "manual_pendiente", "no_documentado", "no_localizada",
@@ -157,9 +159,10 @@ def verificar_categorias_adicionales(raiz: Path) -> dict:
 
 
 def verificar(raiz: Path, fuentes_externas: Path | None = None,
-              reconstruir: Path | None = None) -> dict:
+              reconstruir: Path | None = None, publico: bool = False) -> dict:
     raiz = raiz.resolve()
     errores, pendientes, resultados = [], [], []
+    originales_externos = set()
     if reconstruir is not None:
         reconstruir = reconstruir.resolve()
         if reconstruir == raiz or esta_dentro(reconstruir, raiz):
@@ -231,17 +234,23 @@ def verificar(raiz: Path, fuentes_externas: Path | None = None,
                     problemas.append("El manifiesto de partes difiere del catálogo")
             except (OSError, ValueError) as exc:
                 problemas.append(f"Manifiesto de partes: {exc}")
-            salida = None
-            if reconstruir is not None:
-                salida = reconstruir / identificador / original_esperado(fuente)["nombre"]
+            salida = reconstruir / identificador / original_esperado(fuente)["nombre"] if reconstruir else None
+            partes = representacion.get("partes")
             try:
-                problemas.extend(validar_partes(raiz, fuente, representacion.get("partes"), limite, salida))
+                es_externo = (publico and identificador in FUENTES_SHCP_EXTERNAS and partes
+                              and not any(ruta_segura(raiz, p["ruta"]).exists() for p in partes))
+                if es_externo and salida is None:
+                    originales_externos.add(identificador)
+                    if not problemas:
+                        resultado["integridad"] = "original_externo"
+                else:
+                    problemas.extend(validar_partes(raiz, fuente, partes, limite, salida))
+                    if not problemas:
+                        resultado["integridad"] = "verificado"
+                        if salida is not None:
+                            resultado["reconstruido"] = str(salida)
             except OSError as exc:
                 problemas.append(f"Reconstrucción rechazada: {exc}")
-            if not problemas:
-                resultado["integridad"] = "verificado"
-                if salida is not None:
-                    resultado["reconstruido"] = str(salida)
         problemas_evidencia, pendientes_evidencia, evidencias = verificar_evidencias(raiz, registro)
         problemas.extend(problemas_evidencia)
         resultado["pendientes_procedencia"] = pendientes_evidencia
@@ -258,7 +267,7 @@ def verificar(raiz: Path, fuentes_externas: Path | None = None,
     if (raiz / "revision_snapshots_20261114.manifiesto.json").exists():
         try:
             from verificar_revision_snapshots import verificar_revision
-            revision_snapshots = verificar_revision(raiz)
+            revision_snapshots = verificar_revision(raiz, originales_externos=originales_externos)
             errores.extend(revision_snapshots["errores"])
         except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
             errores.append("Revisión de snapshots: " + str(exc))
@@ -272,14 +281,15 @@ def verificar(raiz: Path, fuentes_externas: Path | None = None,
     consulta_local = {"integridad": "no_incluida", "errores": []}
     if (raiz / 'consulta_local/manifiesto.json').exists():
         from conservacion_local import verificar as verificar_consulta_local
-        consulta_local = verificar_consulta_local(raiz)
+        consulta_local = verificar_consulta_local(raiz, originales_externos=originales_externos)
         errores.extend(consulta_local['errores'])
     hay_errores = bool(errores) or any(r["errores"] for r in resultados)
     pendientes_procedencia = sum(len(r["pendientes_procedencia"]) for r in resultados)
     return {
         "version_esquema": VERSION,
-        "integridad": "error" if hay_errores else ("pendiente" if pendientes else "verificada"),
-        "completo": not hay_errores and not pendientes and pendientes_procedencia == 0
+        "integridad": ("error" if hay_errores else "pendiente" if pendientes else
+                       "verificada_parcial" if originales_externos else "verificada"),
+        "completo": not hay_errores and not pendientes and not originales_externos and pendientes_procedencia == 0
                     and revision_snapshots["completo"],
         "cantidad_fuentes_esperadas": len(fuentes),
         "cantidad_fuentes_verificadas": sum(r["integridad"] == "verificado" for r in resultados),
@@ -288,6 +298,7 @@ def verificar(raiz: Path, fuentes_externas: Path | None = None,
         "revision_snapshots": revision_snapshots,
         "consulta_local": consulta_local,
         "errores": errores, "originales_pendientes": pendientes, "fuentes": resultados,
+        "originales_externos_no_verificados": sorted(originales_externos),
     }
 
 
@@ -300,6 +311,8 @@ def argumentos() -> argparse.Namespace:
                         help="Directorio explícito FUERA del corpus; nunca sobrescribe archivos")
     parser.add_argument("--informe", type=Path, help="Guarda informe JSON en una ruta explícita")
     parser.add_argument("--json", action="store_true", help="Informe JSON a la salida estándar")
+    parser.add_argument("--publico", action="store_true",
+                        help="Admite seis insumos SHCP externos cuando no se incluyó ninguna de sus partes")
     parser.add_argument("--exigir-completo", action="store_true",
                         help="Devuelve 2 si también queda evidencia/Wayback pendiente")
     return parser.parse_args()
@@ -308,7 +321,7 @@ def argumentos() -> argparse.Namespace:
 def main() -> int:
     args = argumentos()
     try:
-        informe = verificar(args.corpus, args.fuentes, args.reconstruir)
+        informe = verificar(args.corpus, args.fuentes, args.reconstruir, publico=args.publico)
         if args.informe:
             escribir_json(args.informe, informe)
     except (OSError, ErrorCorpus, ValueError, TypeError, KeyError, AttributeError) as exc:
@@ -330,6 +343,8 @@ def main() -> int:
             print("  Revisión de snapshots: {}; pendientes de auditoría: {}".format(
                 informe["revision_snapshots"]["integridad"],
                 informe["revision_snapshots"]["pendientes_auditoria"]))
+        for id_externo in informe["originales_externos_no_verificados"]:
+            print(f"  Original externo no verificado: {id_externo}")
         for error in informe["errores"] + informe["originales_pendientes"]:
             print(f"  {error}")
         for fuente in informe["fuentes"]:

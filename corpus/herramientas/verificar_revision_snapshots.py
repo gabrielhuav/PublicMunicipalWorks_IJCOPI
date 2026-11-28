@@ -115,7 +115,7 @@ def _evidencias(objeto, inventariadas, errores, etiqueta):
                 errores.append(etiqueta + ": evidencia no inventariada: " + relativa)
 
 
-def _integridad_remota(raiz, objeto, inventariadas, errores, etiqueta):
+def _integridad_remota(raiz, objeto, inventariadas, errores, etiqueta, originales_externos, externas_observadas):
     verificada = objeto.get("verificacion_bytes_remotos")
     if type(verificada) is not bool:
         errores.append(etiqueta + ": verificacion_bytes_remotos debe ser booleano")
@@ -136,7 +136,14 @@ def _integridad_remota(raiz, objeto, inventariadas, errores, etiqueta):
         except ValueError:
             relativa = "evidencias/revision_20261114/descargas/" + archivo.name
         partes = cruda.get('partes_portables', [])
-        if partes:
+        fuente = partes[0].get('ruta', '').split('/')[1:2] if partes else []
+        if fuente and fuente[0] in originales_externos:
+            manifiesto = _leer(ruta_segura(raiz, "oficiales/" + fuente[0] + "/manifiesto.json"))
+            if partes != manifiesto['partes']:
+                raise ErrorCorpus("Las partes externas observadas difieren del manifiesto")
+            externas_observadas.add(fuente[0])
+            real = manifiesto['original']['bytes'], manifiesto['original']['sha256']
+        elif partes:
             # La descarga independiente ya fue hasheada. Si es idéntica al
             # original preservado, se deduplican sus bytes: mismas partes exactas.
             total, combinado = 0, hashlib.sha256()
@@ -169,7 +176,7 @@ def _integridad_remota(raiz, objeto, inventariadas, errores, etiqueta):
         errores.append(etiqueta + ": " + str(exc))
 
 
-def verificar_datos(raiz, documento, tabla, inventariadas, revision=REVISION):
+def verificar_datos(raiz, documento, tabla, inventariadas, revision=REVISION, originales_externos=frozenset()):
     """Valida afirmaciones y consistencia, sin consultar fuentes remotas."""
     errores = []
     if not isinstance(documento, dict) or documento.get("version_esquema") != 1:
@@ -200,6 +207,7 @@ def verificar_datos(raiz, documento, tabla, inventariadas, revision=REVISION):
     if any(not isinstance(x, str) or not x for x in ids) or len(set(ids)) != len(ids):
         errores.append("Identificadores de registros vacíos o duplicados")
     por_obs = {}
+    externas_observadas = set()
     for obs in observaciones:
         ident = obs.get("observacion_id")
         etiqueta = "Observación " + str(ident)
@@ -207,7 +215,7 @@ def verificar_datos(raiz, documento, tabla, inventariadas, revision=REVISION):
             errores.append(etiqueta + ": ID vacío o duplicado")
         por_obs[ident] = obs
         _evidencias(obs, inventariadas, errores, etiqueta)
-        _integridad_remota(raiz, obs, inventariadas, errores, etiqueta)
+        _integridad_remota(raiz, obs, inventariadas, errores, etiqueta, originales_externos, externas_observadas)
         for utc, local in (("fecha_observacion_utc", "fecha_observacion_local"),
                            ("fecha_captura_utc", "fecha_captura_local"),
                            ("fecha_consulta_snapshot_utc", "fecha_consulta_snapshot_local")):
@@ -315,7 +323,8 @@ def verificar_datos(raiz, documento, tabla, inventariadas, revision=REVISION):
     }
     return errores, {"cantidad_registros": len(filas), "cantidad_observaciones": len(observaciones),
         "cantidad_snapshots_binarios_unicos": len(binarias), "pendientes_auditoria": pendientes,
-        "completo": not errores and not any(pendientes[k] for k in ("guardados_nuevos", "integridad_binaria_remota", "comprobacion_my_web_archives"))}
+        "filas_con_bytes_externos_no_recalculados": sorted(externas_observadas),
+        "completo": not errores and not externas_observadas and not any(pendientes[k] for k in ("guardados_nuevos", "integridad_binaria_remota", "comprobacion_my_web_archives"))}
 
 
 def generar_manifiesto(raiz, revision=REVISION):
@@ -340,7 +349,7 @@ def generar_manifiesto(raiz, revision=REVISION):
     return manifiesto
 
 
-def verificar_revision(raiz, revision=REVISION):
+def verificar_revision(raiz, revision=REVISION, originales_externos=frozenset()):
     raiz = Path(raiz).resolve()
     informe, tabla, nombre, _ = rutas_revision(revision)
     resultado = {"integridad": "no_incluida", "errores": [], "cantidad_archivos": 0, "bytes_verificados": 0,
@@ -372,12 +381,13 @@ def verificar_revision(raiz, revision=REVISION):
         _validar_crudos(raiz, rutas, revision)
         if manifiesto.get("cantidad_archivos") != len(registros) or manifiesto.get("bytes_totales") != sum(x["bytes"] for x in registros):
             errores.append("Totales del inventario de auditoría incoherentes")
-        problemas, resumen = verificar_datos(raiz, _leer(raiz / informe), raiz / tabla, rutas, revision)
+        problemas, resumen = verificar_datos(raiz, _leer(raiz / informe), raiz / tabla, rutas, revision, originales_externos)
         errores.extend(problemas)
         resultado.update(resumen)
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         errores.append("Revisión de snapshots: " + str(exc))
-    resultado["integridad"] = "error" if errores else "verificada"
+    resultado["integridad"] = ("error" if errores else "verificada_parcial"
+                               if resultado.get("filas_con_bytes_externos_no_recalculados") else "verificada")
     if errores:
         resultado["completo"] = False
     return resultado
