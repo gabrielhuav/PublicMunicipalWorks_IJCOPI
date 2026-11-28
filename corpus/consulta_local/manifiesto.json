@@ -2,8 +2,8 @@
   "archivos": [
     {
       "ruta": "index.html",
-      "bytes": 108688,
-      "sha256": "6f1fd95b695a2b3e653abeddb6d4676f571b5934c905885c2f1db2f7075e7d76"
+      "bytes": 106872,
+      "sha256": "fcb85096cf85bc9136084f6be2d1066237f0b7a3760a1827940424f06d581ab4"
     },
     {
       "ruta": "registro.csv",

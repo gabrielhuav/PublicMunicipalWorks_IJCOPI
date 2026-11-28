@@ -1,9 +1,9 @@
 {
   "version_esquema": 1,
-  "integridad": "verificada_parcial",
+  "integridad": "verificada",
   "completo": false,
   "cantidad_fuentes_esperadas": 9,
-  "cantidad_fuentes_verificadas": 3,
+  "cantidad_fuentes_verificadas": 9,
   "cantidad_pendientes_procedencia": 1,
   "categorias_adicionales": {
     "integridad": "verificada",
@@ -34,7 +34,7 @@
     "bytes_originales_cartograficos_verificados": 38764515
   },
   "revision_snapshots": {
-    "integridad": "verificada_parcial",
+    "integridad": "verificada",
     "errores": [],
     "cantidad_archivos": 71,
     "bytes_verificados": 5281960,
@@ -48,23 +48,13 @@
     "completo": false,
     "cantidad_observaciones": 67,
     "cantidad_snapshots_binarios_unicos": 10,
-    "filas_con_bytes_externos_no_recalculados": [
-      "shcp_ef2020",
-      "shcp_ef2021"
-    ]
+    "filas_con_bytes_externos_no_recalculados": []
   },
   "consulta_local": {
-    "integridad": "verificada_parcial",
-    "originales_externos_no_verificados": [
-      "shcp_ef2020",
-      "shcp_ef2021",
-      "shcp_ef2022",
-      "shcp_ef2023",
-      "shcp_ef2024",
-      "shcp_ef2025"
-    ],
+    "integridad": "verificada",
+    "originales_externos_no_verificados": [],
     "fuentes": 9,
-    "archivos_unicos_comprobados": 120,
+    "archivos_unicos_comprobados": 227,
     "enlaces_locales_comprobados": 339,
     "filas_csv": 317,
     "errores": [],
@@ -75,7 +65,7 @@
   "fuentes": [
     {
       "id": "shcp_ef2020",
-      "integridad": "original_externo",
+      "integridad": "verificado",
       "errores": [],
       "pendientes_procedencia": [],
       "evidencias": [
@@ -143,7 +133,7 @@
     },
     {
       "id": "shcp_ef2021",
-      "integridad": "original_externo",
+      "integridad": "verificado",
       "errores": [],
       "pendientes_procedencia": [],
       "evidencias": [
@@ -211,7 +201,7 @@
     },
     {
       "id": "shcp_ef2022",
-      "integridad": "original_externo",
+      "integridad": "verificado",
       "errores": [],
       "pendientes_procedencia": [],
       "evidencias": [
@@ -279,7 +269,7 @@
     },
     {
       "id": "shcp_ef2023",
-      "integridad": "original_externo",
+      "integridad": "verificado",
       "errores": [],
       "pendientes_procedencia": [],
       "evidencias": [
@@ -347,7 +337,7 @@
     },
     {
       "id": "shcp_ef2024",
-      "integridad": "original_externo",
+      "integridad": "verificado",
       "errores": [],
       "pendientes_procedencia": [],
       "evidencias": [
@@ -415,7 +405,7 @@
     },
     {
       "id": "shcp_ef2025",
-      "integridad": "original_externo",
+      "integridad": "verificado",
       "errores": [],
       "pendientes_procedencia": [],
       "evidencias": [
@@ -698,12 +688,5 @@
       ]
     }
   ],
-  "originales_externos_no_verificados": [
-    "shcp_ef2020",
-    "shcp_ef2021",
-    "shcp_ef2022",
-    "shcp_ef2023",
-    "shcp_ef2024",
-    "shcp_ef2025"
-  ]
+  "originales_externos_no_verificados": []
 }

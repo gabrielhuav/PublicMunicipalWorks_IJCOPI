@@ -9,23 +9,23 @@ créditos automáticos de IA.
 
 ## Edición de main y respaldo local
 
-Las rutas @cache/ y @descargas/ identifican respaldos externos. La
-copia portable conserva fechas, URL, resultados y SHA-256 de los insumos.
-Las sumas de los registros de evidencia corresponden a su edición sin
-rutas privadas.
+Las rutas @cache/ y @descargas/ identifican respaldos históricos fuera del
+repositorio. La edición portable conserva fechas, URL, resultados y SHA-256
+de los originales. Las huellas de los registros de evidencia corresponden
+a los archivos publicados, sin rutas privadas.
 
-Los seis ZIP de SHCP se documentan con sus manifiestos en oficiales/, pero
-sus fragmentos permanecen en el respaldo local. Desde la raíz del repositorio,
-la verificación de lo publicado se ejecuta con:
+Los nueve originales del estudio, incluidos los seis ZIP de SHCP, están
+disponibles en main con sus manifiestos en oficiales/. Para verificar los
+originales y sus evidencias, ejecuta desde la raíz del repositorio:
 
-    python corpus/herramientas/verificar_corpus.py --corpus corpus --publico
+    python corpus/herramientas/verificar_corpus.py --corpus corpus
 
-El informe distingue los originales externos no recalculados. Para verificar
-todo el respaldo de bytes, disponer las partes de los seis originales según
-sus manifiestos y ejecutar el mismo comando sin --publico. No cambian las
-URL ni las sumas de los originales. Los resultados históricos de Wayback
-mantienen su propio alcance. La variable PUBLIC_WORKS_CORPUS_CACHE se puede
-configurar para regenerar el índice desde copias cacheadas.
+La comprobación local de los nueve originales no convierte en confirmadas
+las capturas Wayback que siguen pendientes. Para checkouts que excluyan
+deliberadamente todos los fragmentos de algún ejercicio SHCP, --publico
+reporta los originales externos sin contarlos como verificados. La variable
+PUBLIC_WORKS_CORPUS_CACHE se puede configurar para regenerar el índice
+desde copias cacheadas.
 
 ## Conservado
 

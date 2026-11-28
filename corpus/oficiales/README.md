@@ -2,7 +2,7 @@
 
 Las referencias de esta tabla identifican los datos del artículo tal como los publicaron sus editores. La consulta original figura en el [manifiesto del estudio](../fuentes.json). No se aplican correcciones, conversiones ni una licencia nueva a los archivos. Las partes se concatenan en orden sin agregar separadores.
 
-En `main` se conservan los originales de CONEVAL e INEGI (el ITER está dividido en partes). Para SHCP, el manifiesto fija el tamaño y los hashes. Si las partes no están en el clon, descarga el ZIP original en la fuente indicada y verifica su SHA-256 antes de procesarlo. Los enlaces de origen no implican que el editor siga sirviendo los mismos bytes.
+En main se conservan los nueve originales fijados en el estudio. Los ZIP de SHCP 2020–2025 y el ITER de INEGI se conservan como fragmentos ordenados. El verificador comprueba el tamaño y SHA-256 de cada parte y del original reconstruido. Los enlaces de origen identifican la publicación oficial y no garantizan que el editor siga sirviendo los mismos bytes.
 
 | Conjunto de datos | Editor | Origen y consulta | Manifiesto de integridad |
 | --- | --- | --- | --- |

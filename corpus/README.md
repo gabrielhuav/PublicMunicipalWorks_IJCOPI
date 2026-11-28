@@ -2,15 +2,21 @@
 
 ## Estado del repositorio
 
-El corpus público conserva código, datos sintéticos, los originales de CONEVAL e INEGI, cartografía y evidencias. Para los seis ZIP de SHCP, conserva enlaces oficiales y manifiestos con tamaños y SHA-256. Ve [fuentes oficiales](oficiales/README.md) para descargar y comprobar los originales que no estén en tu clon.
+El corpus de main conserva los **nueve originales del estudio** (CONEVAL,
+INEGI y SHCP), además de código, datos sintéticos, cartografía y evidencias.
+Los originales grandes se preservan en fragmentos exactos y ordenados.
+Consulta [fuentes oficiales](oficiales/README.md) para ver créditos, URL,
+manifiestos y SHA-256.
 
-Para verificar lo incluido en `main`, ejecuta desde la raíz del repositorio:
+Desde la raíz del repositorio, verifica localmente los originales y sus
+evidencias:
 
-```sh
-python corpus/herramientas/verificar_corpus.py --corpus corpus --publico
-```
+    python corpus/herramientas/verificar_corpus.py --corpus corpus
 
-El [resultado de esa comprobación](verificacion.json) distingue los originales verificados localmente de los externos. Sin `--publico` se exige el corpus completo. Los resultados históricos abajo corresponden a la copia local completa.
+El [informe](verificacion.json) comprueba la integridad de los nueve
+originales y distingue las capturas históricas pendientes de Wayback. Un
+checkout deliberadamente parcial puede usar --publico si excluye por
+completo los originales SHCP que el verificador indica como externos.
 
 ## Historial
 

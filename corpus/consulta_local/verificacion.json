@@ -1,15 +1,8 @@
 {
-  "integridad": "verificada_parcial",
-  "originales_externos_no_verificados": [
-    "shcp_ef2020",
-    "shcp_ef2021",
-    "shcp_ef2022",
-    "shcp_ef2023",
-    "shcp_ef2024",
-    "shcp_ef2025"
-  ],
+  "integridad": "verificada",
+  "originales_externos_no_verificados": [],
   "fuentes": 9,
-  "archivos_unicos_comprobados": 120,
+  "archivos_unicos_comprobados": 227,
   "enlaces_locales_comprobados": 339,
   "filas_csv": 317,
   "errores": [],
