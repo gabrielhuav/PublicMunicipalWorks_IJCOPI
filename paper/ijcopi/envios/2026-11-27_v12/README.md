@@ -30,3 +30,14 @@ El par anónimo se archiva sin modificaciones.
 2a99d6eaadfca21818d7b543039338cc11325ee6993f881273ce1f4269edae1a  Paper37_IJCOPI_v12_revision_editorial_APA7.docx
 ee199ee56022de7574999d2dd95d8984ef7749283325bdd2832891b4f144c601  Paper37_IJCOPI_v12_revision_editorial_APA7.pdf
 ```
+
+## Informe de iThenticate
+
+[Informe de escritura con IA del 18 de noviembre de 2026](ithenticate/2026-11-18_Paper37_v12_editorial_IA.pdf).
+Es el informe original de la evaluación de `Paper37_IJCOPI_v12_revision_editorial.docx`,
+una versión anterior a la copia anónima que se envió a IJCOPI el 27 de noviembre.
+No es una evaluación del Word final con los ajustes de APA 7 ni del par anónimo.
+El informe muestra `*%`: no da una cifra exacta para resultados inferiores al
+umbral del 20 %.
+
+SHA-256 del PDF: `68203deb7a5f549c61d28b5cfe84affde46ece9e0223bac7d5109d165d921ba7`.
